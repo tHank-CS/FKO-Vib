@@ -1,4 +1,4 @@
-package com.fko.vib;
+package io.github.thank_cs.fkovib;
 
 import android.os.Build;
 

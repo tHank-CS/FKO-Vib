@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="FKOV.png" alt="FKO-Vib" width="150">
+  <img src="FKOV.png" alt="铃感 · FKO-Vib" width="150">
 </p>
 
-<h1 align="center">FKO-Vib</h1>
+<h1 align="center">铃感 · FKO-Vib</h1>
 
 <p align="center">
-  <b>让 ColorOS 在振动模式下保留通知铃声的差异化触觉联动。</b>
+  <b>让 ColorOS 在振动模式下也能随通知铃声的节奏振动。</b>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 ColorOS 在响铃模式下，不同的通知铃声会带来不同的振动节奏。切到振动模式后，这个差异会消失，所有通知都退化成同一种默认振动。
 
-FKO-Vib 是一个轻量的 Xposed 模块，让振动模式重新使用系统原生的「铃声 → 振动」联动，同时保持完全无声。
+铃感是一款轻量的 Xposed 模块。它让通知在振动模式下保持无声，同时恢复铃声与振动节奏的原生联动。
 
 它不生成自定义振动波形，也不修改音频输出，只是恢复系统内部本来就有的一条判定分支。
 
@@ -54,8 +54,10 @@ ColorOS 的振动联动依赖系统内部的一项「振动模式铃声触觉」
 
 ## 安装
 
+> 从 1.0.1 起，模块包名为 `io.github.thank_cs.fkovib`。使用 1.0.0 的用户请先停用并卸载旧版，再按以下步骤安装新版。
+
 1. 从 Releases 下载 `FKO-Vib-x.y.z.apk`。
-2. 安装后，在 LSPosed / Vector 中启用模块。
+2. 安装后，在 LSPosed / Vector 中找到并启用模块。中文环境下显示为「铃感」，英文环境下显示为「FKO-Vib」。
 3. 作用域只勾选「系统框架」（`android`），不要勾普通应用。
 4. 重启设备，或软重启 system_server。
 5. 验证模块已加载：
@@ -103,7 +105,7 @@ FKO-Vib/
 ├─ module/               # 模块源码与清单
 │  ├─ AndroidManifest.xml
 │  ├─ assets/xposed_init
-│  ├─ res/drawable/      # 模块图标
+│  ├─ res/               # 模块图标与中英文名称
 │  └─ src/               # Hook 实现
 ├─ libs/xposed-api.jar   # Xposed API
 ├─ build.ps1             # 无 Gradle 构建脚本

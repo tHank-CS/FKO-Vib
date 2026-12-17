@@ -42,6 +42,12 @@ $jar = Join-Path $jdkHome "bin\jar.exe"
 $keytool = Join-Path $jdkHome "bin\keytool.exe"
 $env:JAVA_HOME = $jdkHome
 
+$manifestPath = Join-Path $root "module\AndroidManifest.xml"
+$manifest = ([xml](Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8)).manifest
+$packagePath = $manifest.package.Replace('.', [IO.Path]::DirectorySeparatorChar)
+$versionName = $manifest.versionName
+if ([string]::IsNullOrWhiteSpace($versionName)) { throw "Missing android:versionName in $manifestPath" }
+
 $build = Join-Path $root "build"
 $classes = Join-Path $build "classes"
 $out = Join-Path $root $OutDir
@@ -56,21 +62,21 @@ Write-Host "[2/7] aapt2 link"
 & (Join-Path $BuildTools "aapt2.exe") link `
     -o (Join-Path $build "base.apk") `
     -I $AndroidJar `
-    --manifest (Join-Path $root "module\AndroidManifest.xml") `
+    --manifest $manifestPath `
     -A (Join-Path $root "module\assets") `
-    -R $resZip `
-    --min-sdk-version 35 --target-sdk-version 36
+    --min-sdk-version 35 --target-sdk-version 36 `
+    $resZip
 if ($LASTEXITCODE -ne 0) { throw "aapt2 failed" }
 
 Write-Host "[3/7] javac"
 & $javac -encoding UTF-8 -source 8 -target 8 `
     -bootclasspath $AndroidJar -classpath $XposedApi `
     -d $classes `
-    (Join-Path $root "module\src\com\fko\vib\Hook.java")
+    (Join-Path $root "module\src\$packagePath\Hook.java")
 if ($LASTEXITCODE -ne 0) { throw "javac failed" }
 
 Write-Host "[4/7] d8"
-$classFiles = Get-ChildItem (Join-Path $classes "com\fko\vib") -Filter *.class |
+$classFiles = Get-ChildItem (Join-Path $classes $packagePath) -Filter *.class |
     ForEach-Object { $_.FullName }
 & (Join-Path $BuildTools "d8.bat") --lib $AndroidJar --min-api 35 `
     --output $build @classFiles
@@ -96,7 +102,7 @@ if ([string]::IsNullOrWhiteSpace($Keystore)) {
             -validity 10000 -dname "CN=FKO-Vib,O=Local,C=CN" -noprompt | Out-Null
     }
 }
-$apk = Join-Path $out "FKO-Vib-1.0.0.apk"
+$apk = Join-Path $out "FKO-Vib-$versionName.apk"
 & (Join-Path $BuildTools "apksigner.bat") sign `
     --ks $Keystore --ks-pass "pass:$KeystorePass" --key-pass "pass:$KeystorePass" `
     --out $apk (Join-Path $build "aligned.apk")
